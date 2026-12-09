@@ -24,10 +24,12 @@ jobs:
             dist/github-snake-dark.svg?palette=github-dark
 
       - name: Push SVGs to the output branch
-        working-directory: dist
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # dist/ is root-owned (snk runs in Docker), so publish from a copy
+          out="$RUNNER_TEMP/snake-out"
+          mkdir -p "$out" && cp dist/*.svg "$out"/ && cd "$out"
           # Match the repo's object format (SHA-256 commit IDs are 64 hex chars)
           if [ ${#GITHUB_SHA} -eq 64 ]; then fmt=sha256; else fmt=sha1; fi
           git init -q --object-format="$fmt" -b output
